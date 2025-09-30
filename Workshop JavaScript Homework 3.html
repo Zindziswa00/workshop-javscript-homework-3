@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Forecast</title>
+  <style>
+    body {
+      background-color: #ffffff;
+      font-family: Calibri, sans-serif;
+      font-size: 16px;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    .weather-icon {
+      font-size: 27px;
+      margin-top: 30px;
+      margin-bottom: 5px;
+    }
+
+    h1 {
+      font-size: 27px;
+      color: #1E90FF;
+      margin: 0;
+    }
+
+    .subtitle {
+      font-size: 20px;
+      color: black;
+      margin-bottom: 20px;
+    }
+
+    .weather {
+      margin: 20px auto;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .day {
+      background: #f5f0fe;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .day:hover {
+      transform: scale(1.05);
+      box-shadow: 0px 6px 12px rgba(0,0,0,0.2);
+    }
+
+    .day h3 {
+      margin: 10px 0;
+      font-size: 18px;
+      color: #272044;
+    }
+
+    .temp {
+      font-size: 16px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .apply-btn {
+      display: inline-block;
+      margin: 30px auto;
+      padding: 12px 24px;
+      background-color: #1E90FF;
+      color: white;
+      border: 2px solid #1E90FF;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+      transition: background 0.3s, color 0.3s;
+      text-decoration: none;
+    }
+
+    .apply-btn:hover {
+      background-color: white;
+      color: #1E90FF;
+    }
+
+    footer {
+      margin: 40px 0 20px;
+      font-size: 14px;
+      color: #272044;
+    }
+
+    /* Special red background for Cape Town & Johannesburg Sunday alerts */
+    .alert-sunday {
+      background-color: #ff4d4d !important;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="weather-icon" id="currentIcon">🌤️</div>
+  <h1 id="currentCity">Currently 30° in Durban</h1>
+  <p class="subtitle" id="currentTemp">(25° / 35°)</p>
+
+  <section class="weather">
+    <div class="day">
+      <h3>Tomorrow</h3>
+      <p id="tomorrowIcon">🌤️</p>
+      <p class="temp" id="tomorrowTemp">28° / 34°</p>
+    </div>
+    <div class="day">
+      <h3>Saturday</h3>
+      <p id="saturdayIcon">⛅</p>
+      <p class="temp" id="saturdayTemp">29° / 36°</p>
+    </div>
+    <div class="day">
+      <h3>Sunday</h3>
+      <p id="sundayIcon">☀️</p>
+      <p class="temp" id="sundayTemp">27° / 35°</p>
+    </div>
+  </section>
+
+  <a href="#" class="apply-btn" id="changeCity">Change City</a>
+
+  <footer>
+    <p>Code by Zindziswa Mndaweni</p>
+  </footer>
+
+  <script>
+    const cityData = {
+      durban: {
+        current: {icon:'🌤️', temp:'30°', subtitle:'(25° / 35°)'},
+        tomorrow: {icon:'🌤️', temp:'28° / 34°'},
+        saturday: {icon:'⛅', temp:'29° / 36°'},
+        sunday: {icon:'☀️', temp:'27° / 35°'}
+      },
+      capetown: {
+        current: {icon:'🌧️', temp:'22°', subtitle:'(18° / 24°)'},
+        tomorrow: {icon:'🌧️', temp:'19° / 23°'},
+        saturday: {icon:'🌧️', temp:'18° / 22°'},
+        sunday: {icon:'🌩️', temp:'17° / 21°', alert:true}
+      },
+      johannesburg: {
+        current: {icon:'❄️', temp:'0°', subtitle:'(-2° / 3°)'},
+        tomorrow: {icon:'❄️', temp:'-1° / 2°'},
+        saturday: {icon:'❄️', temp:'-2° / 1°'},
+        sunday: {icon:'❄️', temp:'-3° / 0°', alert:true}
+      }
+    };
+
+    const currentIcon = document.getElementById('currentIcon');
+    const currentCity = document.getElementById('currentCity');
+    const currentTemp = document.getElementById('currentTemp');
+    const tomorrowIcon = document.getElementById('tomorrowIcon');
+    const tomorrowTemp = document.getElementById('tomorrowTemp');
+    const saturdayIcon = document.getElementById('saturdayIcon');
+    const saturdayTemp = document.getElementById('saturdayTemp');
+    const sundayIcon = document.getElementById('sundayIcon');
+    const sundayTemp = document.getElementById('sundayTemp');
+
+    const changeCityBtn = document.getElementById('changeCity');
+
+    let currentCityKey = 'durban';
+
+    function updateCity(cityKey) {
+      const city = cityData[cityKey];
+      currentIcon.textContent = city.current.icon;
+      currentCity.textContent = `Currently ${city.current.temp} in ${capitalize(cityKey)}`;
+      currentTemp.textContent = city.current.subtitle || '';
+      tomorrowIcon.textContent = city.tomorrow.icon;
+      tomorrowTemp.textContent = city.tomorrow.temp;
+      saturdayIcon.textContent = city.saturday.icon;
+      saturdayTemp.textContent = city.saturday.temp;
+      sundayIcon.textContent = city.sunday.icon;
+      sundayTemp.textContent = city.sunday.temp;
+
+      // Apply red alert if Sunday has alert
+      if(city.sunday.alert){
+        sundayIcon.parentElement.classList.add('alert-sunday');
+      } else {
+        sundayIcon.parentElement.classList.remove('alert-sunday');
+      }
+
+      currentCityKey = cityKey;
+
+      updateTomorrowEmoji(cityKey); // Enable interactive tomorrow for Durban
+    }
+
+    function capitalize(str){
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    // Interactive Durban Tomorrow emoji
+    const durbanTomorrowEmojis = ['🌤️','⛅','🌧️'];
+    let durbanTomorrowIndex = 0;
+
+    function updateTomorrowEmoji(cityKey){
+      if(cityKey === 'durban'){
+        tomorrowIcon.style.cursor = 'pointer';
+        tomorrowIcon.onclick = () => {
+          durbanTomorrowIndex = (durbanTomorrowIndex +1)%durbanTomorrowEmojis.length;
+          tomorrowIcon.textContent = durbanTomorrowEmojis[durbanTomorrowIndex];
+        }
+      } else {
+        tomorrowIcon.style.cursor = 'default';
+        tomorrowIcon.onclick = null;
+      }
+    }
+
+    changeCityBtn.addEventListener('click', ()=>{
+      let city = prompt("Enter a South African city (Durban, Cape Town, Johannesburg):").toLowerCase().trim();
+
+      // Map common variations
+      if(['durban','dubane'].includes(city)) city='durban';
+      else if(['cape town','kaap'].includes(city)) city='capetown';
+      else if(['johannesburg','jozi'].includes(city)) city='johannesburg';
+
+      if(cityData[city]){
+        updateCity(city);
+      } else {
+        alert('No data for that city, showing Durban by default.');
+        updateCity('durban');
+      }
+    });
+
+    // Initialize default city
+    updateCity('durban');
+  </script>
+</body>
+</html>
